@@ -1,0 +1,6 @@
+#!/bin/sh
+# Forced command for the backup key: writes the newest daily dump to stdout, nothing else.
+set -eu
+f=$(ls -1t /var/backups/bot/faster-2*.dump | head -1)
+echo "${f##*/}" >&2
+exec cat "$f"

@@ -10,6 +10,7 @@ here is a copy of what is installed on it, so a new server can be set up from th
 | Daily `pg_dump`, last 14 kept in `/var/backups/bot` | `systemd/bot-backup.{service,timer}` |
 | Caddy on :80 for `bot.` and `api.go-faster.org` | `Caddyfile` → `/etc/caddy/Caddyfile` |
 | Deploy entry point for CI | `bot-deploy` → `/usr/local/sbin/bot-deploy` |
+| Hands the newest dump to the off-site backup | `bot-backup-send` → `/usr/local/sbin/bot-backup-send` |
 | Secrets and settings | `env.example` → `/etc/bot/env` |
 | Releases, the current one | `/opt/bot/releases/<sha>`, `/opt/bot/current` |
 
@@ -30,6 +31,15 @@ bundle into a new release, points `/opt/bot/current` at it, restarts `bot.servic
 
 Caddy health-checks `/probe/ready` every 250 ms and holds requests for up to 60 s while the bot isn't
 ready, so a deploy doesn't fail requests: they take a second or two longer.
+
+## Backups
+
+`bot-backup.timer` dumps the database daily into `/var/backups/bot` and keeps 14. That copy dies with the
+server, so a machine elsewhere pulls the newest dump every night over SSH with its own key, listed in
+`/root/.ssh/authorized_keys` as `command="/usr/local/sbin/bot-backup-send",restrict`: the key can only
+read that one file.
+
+Restore: `pg_restore --no-owner --clean --if-exists -d "$DATABASE_URL" faster-YYYY-MM-DD.dump`.
 
 ## A new server
 

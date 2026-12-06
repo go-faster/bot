@@ -23,7 +23,7 @@ install -d -m 700 -o postgres /var/backups/bot
 [ -e /etc/bot/env ] || install -m 640 -o root -g bot env.example /etc/bot/env
 
 install -m 644 systemd/* /etc/systemd/system/
-install -m 755 bot-deploy /usr/local/sbin/bot-deploy
+install -m 755 bot-deploy bot-backup-send /usr/local/sbin/
 install -m 644 Caddyfile /etc/caddy/Caddyfile
 
 systemctl daemon-reload
