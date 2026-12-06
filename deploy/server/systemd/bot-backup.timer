@@ -1,0 +1,10 @@
+[Unit]
+Description=go-faster bot: daily Postgres dump
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

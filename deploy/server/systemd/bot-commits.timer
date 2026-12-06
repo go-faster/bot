@@ -1,0 +1,9 @@
+[Unit]
+Description=go-faster bot: commits job every 15 min
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

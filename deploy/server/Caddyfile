@@ -1,0 +1,24 @@
+# Cloudflare proxies bot.go-faster.org and api.go-faster.org here over HTTP.
+# While the bot restarts (deploys), requests wait up to 60 s for /probe/ready instead of failing.
+(bot) {
+	lb_try_duration 60s
+	lb_try_interval 250ms
+	health_uri /probe/ready
+	health_port 8080
+	health_interval 250ms
+	health_timeout 1s
+}
+
+http://bot.go-faster.org {
+	log
+	reverse_proxy 127.0.0.1:8080 {
+		import bot
+	}
+}
+
+http://api.go-faster.org {
+	log
+	reverse_proxy 127.0.0.1:8081 {
+		import bot
+	}
+}

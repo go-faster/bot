@@ -1,0 +1,11 @@
+#!/bin/bash
+# Daily backup: pg_dump into /var/backups/bot (last 14 kept), then a copy to Cloudflare R2.
+# The R2 key can only write objects into this bucket; old copies expire by the bucket's lifecycle rule.
+set -euo pipefail
+. /etc/bot-backup/r2.env
+name=faster-$(date -u +%Y-%m-%dT%H%M).dump
+pg_dump -Fc -f "/var/backups/bot/$name" faster
+curl -fsS --retry 3 --aws-sigv4 "aws:amz:auto:s3" --user "$R2_ACCESS_KEY_ID:$R2_SECRET_ACCESS_KEY" \
+  -H "x-amz-content-sha256: UNSIGNED-PAYLOAD" -T "/var/backups/bot/$name" "$R2_ENDPOINT/$R2_BUCKET/$name"
+ls -1t /var/backups/bot/faster-2*.dump | tail -n +15 | xargs -r rm -f
+echo "backed up $name ($(stat -c %s "/var/backups/bot/$name") bytes) to R2"

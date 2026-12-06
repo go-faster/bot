@@ -1,0 +1,17 @@
+[Unit]
+Description=go-faster bot: commits job
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=bot
+Group=bot
+EnvironmentFile=/etc/bot/env
+WorkingDirectory=/var/lib/bot
+ExecStart=/usr/bin/env GOMEMLIMIT=128MiB GOMAXPROCS=2 OTEL_METRICS_EXPORTER=none OTEL_RESOURCE_ATTRIBUTES=service.name=go-faster.bot.job.commits /opt/bot/current/bot job commits
+TimeoutStartSec=10min
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/bot
