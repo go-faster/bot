@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+rel=${SSH_ORIGINAL_COMMAND:-}
+[[ $rel =~ ^[0-9a-f]{7,40}$ ]] || { echo "usage: release name (git sha) as the command, tar.gz on stdin" >&2; exit 2; }
+dir=/opt/bot/releases/$rel
+rm -rf "$dir.new"; mkdir -p "$dir.new"
+tar -xzf - -C "$dir.new"
+[[ -x $dir.new/bot && -d $dir.new/migrations ]] || { echo "bad bundle" >&2; rm -rf "$dir.new"; exit 1; }
+rm -rf "$dir"; mv "$dir.new" "$dir"
+prev=$(readlink -f /opt/bot/current)
+ln -sfn "$dir" /opt/bot/current
+systemctl restart bot
+for i in $(seq 1 60); do
+  if curl -fsS -o /dev/null http://127.0.0.1:8080/probe/ready; then echo "deployed $rel"; break; fi
+  sleep 0.5
+  if [[ $i == 60 ]]; then
+    echo "not ready after 30 s, rolling back to ${prev##*/}" >&2
+    ln -sfn "$prev" /opt/bot/current; systemctl restart bot; exit 1
+  fi
+done
+# keep the last 5 releases
+ls -1dt /opt/bot/releases/*/ | tail -n +6 | xargs -r rm -rf

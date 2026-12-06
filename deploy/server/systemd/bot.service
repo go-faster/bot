@@ -1,0 +1,23 @@
+[Unit]
+Description=go-faster bot
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+Requires=postgresql.service redis-server.service
+
+[Service]
+User=bot
+Group=bot
+EnvironmentFile=/etc/bot/env
+WorkingDirectory=/var/lib/bot
+ExecStartPre=/usr/local/bin/atlas migrate apply --dir file:///opt/bot/current/migrations --url ${DATABASE_URL}
+ExecStart=/opt/bot/current/bot server
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/bot
+
+[Install]
+WantedBy=multi-user.target
