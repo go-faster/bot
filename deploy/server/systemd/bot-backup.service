@@ -1,7 +1,7 @@
 [Unit]
-Description=go-faster bot: daily Postgres dump, last 14 kept
+Description=go-faster bot: daily Postgres dump, kept locally (14) and in Cloudflare R2
 
 [Service]
 Type=oneshot
 User=postgres
-ExecStart=/bin/sh -c 'pg_dump -Fc -f /var/backups/bot/faster-$(date +%%F).dump faster && ls -1t /var/backups/bot/faster-2*.dump | tail -n +15 | xargs -r rm -f'
+ExecStart=/usr/local/sbin/bot-backup

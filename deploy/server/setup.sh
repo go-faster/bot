@@ -19,14 +19,15 @@ grep -q '^127.0.0.1 redis postgresql$' /etc/hosts || echo '127.0.0.1 redis postg
 id bot >/dev/null 2>&1 || useradd --system --home /var/lib/bot --create-home --shell /usr/sbin/nologin bot
 install -d -m 750 -o root -g bot /etc/bot
 install -d -m 755 /opt/bot/releases
-install -d -m 700 -o postgres /var/backups/bot
+install -d -m 700 -o postgres /var/backups/bot /etc/bot-backup
+[ -e /etc/bot-backup/r2.env ] || install -m 600 -o postgres r2.env.example /etc/bot-backup/r2.env
 [ -e /etc/bot/env ] || install -m 640 -o root -g bot env.example /etc/bot/env
 
 install -m 644 systemd/* /etc/systemd/system/
-install -m 755 bot-deploy bot-backup-send /usr/local/sbin/
+install -m 755 bot-deploy bot-backup /usr/local/sbin/
 install -m 644 Caddyfile /etc/caddy/Caddyfile
 
 systemctl daemon-reload
 systemctl reload caddy
 systemctl enable bot.service bot-commits.timer bot-backup.timer
-echo "Next: fill /etc/bot/env, create the database, deploy a release (README.md)."
+echo "Next: fill /etc/bot/env and /etc/bot-backup/r2.env, create the database, deploy a release (README.md)."
